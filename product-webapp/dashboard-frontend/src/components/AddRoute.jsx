@@ -56,20 +56,11 @@ const AddRoute = (e) => {
                         .matches(/^(?!\/|\\).*/, 'Should not start with / or \\ '),
 
     }),
-    onSubmit: (values) => {
-      // try{
-        addRoute(values)
-      console.log(values)
-       formik.resetForm()
-       handleClose();
-       navigate("/dashboard")
-      // }
-      // catch(error)
-      // {
-        alert(`${error.response.data}`);
-      // }
-     
-
+    onSubmit: async (values) => {
+      await addRoute(values)   // wait for the server before closing so the list refresh sees the new route
+      formik.resetForm()
+      handleClose();
+      navigate("/dashboard")
     }
   })
 

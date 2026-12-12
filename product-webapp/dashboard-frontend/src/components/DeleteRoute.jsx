@@ -20,13 +20,6 @@ const style = {
   borderRadius: '16px'
 };
 const {editRoute} = routeservice;
-const Config = {
-  headers: {
-    Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJleGFtcGxlQGV4YW1wbGUuY29tIiwiaWF0IjoxNzE0NjI0MzE3fQ.nVLCsu4V1GVS5Q_IUPISrbBr3mtYig1jAI1nm8nRksg",
-    ContentType: "application/json"  
-   },
-   withCredentials: true
-}
 const DeleteRoute = (e) => {
   const [routes, setRoutes] = React.useState({});
   const [a, sa] = React.useState("ll")

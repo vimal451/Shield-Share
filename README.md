@@ -1,18 +1,44 @@
 # 🛡️ Shield-Share
 
-**Shield-Share** is a secure **SFTP file-transfer platform** built as a set of **Spring Boot microservices**.
-Users manage SFTP transfer routes, admins oversee the platform, and a React dashboard shows transfer activity and stats.
+**Shield-Share** is a secure **SFTP file-transfer platform** built as a set of **Spring Boot microservices** with a React dashboard.
+Create a route (source server → destination server), start it, and Shield-Share copies new files automatically and records every transfer.
 
-> Team project: Team 4, Baton Systems.
-
+[![CI](https://github.com/vimal451/Shield-Share/actions/workflows/ci.yml/badge.svg)](https://github.com/vimal451/Shield-Share/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-Gateway%20%7C%20Eureka-6DB33F?style=flat-square&logo=spring&logoColor=white)
+![Apache Camel](https://img.shields.io/badge/Apache%20Camel-4.5-E97826?style=flat-square)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-auth-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 
----
+> Team project (Team 4, Baton Systems), extended and hardened by [Vimal K Thomas](https://github.com/vimal451).
+
+## 📸 Screenshots
+
+| Landing | Dashboard (live routes) |
+|---|---|
+| ![Landing](docs/screenshots/01-landing.png) | ![Dashboard](docs/screenshots/03-dashboard.png) |
+| **Add a route** | **Per-route transfer history** |
+| ![Add route](docs/screenshots/04-add-route.png) | ![History](docs/screenshots/05-history.png) |
+
+## ⚡ Try it in 2 minutes (no MySQL needed)
+
+```bash
+git clone https://github.com/vimal451/Shield-Share.git && cd Shield-Share
+./scripts/demo.sh start          # builds and starts all backend services with in-memory databases
+cd product-webapp/dashboard-frontend && npm install && npm start
+```
+
+Open http://localhost:3000, sign up, log in, and add a route. Stop the backend with `./scripts/demo.sh stop`.
+To see a real transfer you need two SFTP accounts to point a route at (any SFTP server works, e.g. a local `sshd`).
+
+## 🎯 What it does
+
+1. **Register / log in** (passwords are BCrypt-hashed, sessions are JWTs).
+2. **Create a route:** source host/port/user/folder → destination host/port/user/folder.
+3. **Start / stop / restart** it from the dashboard. New or changed files in the source folder are copied to the destination exactly once.
+4. **Review history:** every transferred file with its duration and timestamp.
 
 ## ✨ Features
 
@@ -73,6 +99,7 @@ All secrets come from environment variables (see `.env.example`):
 ```bash
 export DB_PASSWORD=your-mysql-password JWT_SECRET=$(openssl rand -hex 32)
 mvn clean install                      # builds and tests every module (tests use in-memory H2)
+# or, without MySQL:  ./scripts/demo.sh start
 for s in eureka-server api-gateway authentication-service user-service admin-service filetransfer-service; do
   java -jar $s/target/$s-0.0.1-SNAPSHOT.jar &   # start eureka-server first and give it ~15s
 done
@@ -84,7 +111,7 @@ Open `http://localhost:3000`. The gateway is `http://localhost:9090`, Eureka `ht
 ## ⚠️ Known limitations
 
 - SFTP route credentials (the remote host passwords you enter) are stored in the database in clear text; encrypt them before production use.
-- Camel routes live in memory; routes are not re-created from the database after a restart.
+- Routes are rebuilt from the database after a restart but come back **stopped**; start them again from the dashboard.
 - `admin-service` `/admin/history`, `/admin/user`, `/admin/{username}/mail` return 501 (not built yet).
 
 ---

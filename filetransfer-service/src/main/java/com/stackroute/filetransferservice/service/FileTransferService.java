@@ -42,8 +42,8 @@ public class FileTransferService {
             public void configure() throws Exception {
 //                String fromUrl = "sftp://baton@171.16.0.10/sftp?password=Chennai@123&sortBy=file:modified&recursive=true";
 //                String toUrl = "sftp://vimal.kthomas@192.168.1.58/Outgoing?password=Spring@boot4";
-                String fromUrl = "sftp://" + route.getLocalUsername() + "@" + route.getLocalHost() + "/" + route.getLocalDirectory() + "?password=" + route.getLocalPassword() + "&sortBy=file:modified&recursive=true";
-                String toUrl = "sftp://" + route.getRemoteUsername() + "@" + route.getRemoteHost() + "/" + route.getRemoteDirectory() + "?password=" + route.getRemotePassword();
+                String fromUrl = "sftp://" + route.getLocalUsername() + "@" + route.getLocalHost() + ":" + route.getLocalPort() + "/" + route.getLocalDirectory() + "?password=RAW(" + route.getLocalPassword() + ")" + "&sortBy=file:modified&recursive=true&delay=5000&noop=true&idempotent=true&idempotentKey=${file:name}-${file:size}-${file:modified}";
+                String toUrl = "sftp://" + route.getRemoteUsername() + "@" + route.getRemoteHost() + ":" + route.getRemotePort() + "/" + route.getRemoteDirectory() + "?password=RAW(" + route.getRemotePassword() + ")";
                 String routeId = "sftp-route-" + route.getRouteId();
                 from(fromUrl)
                         .routeId(routeId)
