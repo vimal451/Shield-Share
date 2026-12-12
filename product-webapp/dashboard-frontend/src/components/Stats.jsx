@@ -9,6 +9,7 @@ import './AddRoute.css'
 import axios from 'axios';
 import dateAndTime from '../service/dateAndTime';
 import { Paper } from '@mui/material';
+import { API_BASE_URL } from '../config';
 
 const style = {
   position: 'absolute',
@@ -42,10 +43,10 @@ const Stats = (e) => {
       try {
         setrouteId(e.routeId);
         console.log(routeId);
-        const response = await axios.get(`http://localhost:8080/api/v1/route/${e.routeId}`, Config);
+        const response = await axios.get(`${API_BASE_URL}/api/v1/route/${e.routeId}`, Config);
         console.log(response.data);
         setRoutes(response.data);
-        const response1 = await axios.get(`http://localhost:8080/api/v1/routecontroller/stats/${e.routeId}`, Config);
+        const response1 = await axios.get(`${API_BASE_URL}/api/v1/routecontroller/stats/${e.routeId}`, Config);
         console.log(response1.data);
         setStats(response1.data);
         console.log(stats)

@@ -14,6 +14,7 @@ import BackgroundImage from '../images/Untitled.png'; // Your background image p
 import axios from 'axios';
 import Slogo from '../images/ShieldShareLogo.png'; // Import your logo image
 import SOlogo from "../images/ShieldShareLogoOnlyWhite.png"
+import { API_BASE_URL } from '../config';
 
 const defaultTheme = createTheme();
 export default function Register() {
@@ -96,7 +97,7 @@ export default function Register() {
       password,
     });
     try {
-      const response = await axios.post('http://localhost:8095/user-service/register', {
+      const response = await axios.post(`${API_BASE_URL}/user-service/register`, {
         userName: username,
         emailId: email,
         password: password,

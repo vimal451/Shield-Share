@@ -62,9 +62,10 @@ public class SftpRouteControllerTest {
         String routeString = new ObjectMapper().writeValueAsString(route1);
         mockMvc.perform(post("/api/v1/route/")
                 .contentType(MediaType.APPLICATION_JSON)
+                .requestAttr("createdBy", "example@example.com")
                 .content(routeString))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$[0].routeId").value(route1.getRouteId()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.routeId").value(route1.getRouteId()));
 
     }
 

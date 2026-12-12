@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_BASE_URL } from '../config';
 
 const token = localStorage.getItem("token")
 const Config = {
@@ -14,7 +15,7 @@ const routeservice = {
   startRoute: async (routeId) =>
   {
     try{
-      const response = await axios.get(`http://localhost:8080/api/v1/routecontroller/start/${routeId}`,Config)
+      const response = await axios.get(`${API_BASE_URL}/api/v1/routecontroller/start/${routeId}`,Config)
       return (response.data)
     }
     catch(error)
@@ -26,7 +27,7 @@ const routeservice = {
   stopRoute: async (routeId) =>
   {
     try{
-      const response = await axios.get(`http://localhost:8080/api/v1/routecontroller/stop/${routeId}`,Config)
+      const response = await axios.get(`${API_BASE_URL}/api/v1/routecontroller/stop/${routeId}`,Config)
       return (response.data)
     }
     catch(error)
@@ -38,7 +39,7 @@ const routeservice = {
   restartRoute: async (routeId) =>
   {
     try{
-      const response = await axios.get(`http://localhost:8080/api/v1/routecontroller/restart/${routeId}`,Config)
+      const response = await axios.get(`${API_BASE_URL}/api/v1/routecontroller/restart/${routeId}`,Config)
       return (response.data)
     }
     catch(error)
@@ -50,7 +51,7 @@ const routeservice = {
     
     getRouteById: async (routeId) => {
       try{
-        const response = await axios.get(`http://localhost:8080/api/v1/route/${routeId}`,route,Config)
+        const response = await axios.get(`${API_BASE_URL}/api/v1/route/${routeId}`,route,Config)
         return (response.data)
       }
       catch(error)
@@ -62,7 +63,7 @@ const routeservice = {
     editRoute: async (route,routeId) => {
         // return axios.put()
         try{
-          await axios.put(`http://localhost:8080/api/v1/route/${routeId}`,route,Config)
+          await axios.put(`${API_BASE_URL}/api/v1/route/${routeId}`,route,Config)
         }
         catch(error)
         {
@@ -75,7 +76,7 @@ const routeservice = {
       // route.status="INACTIVE"
       console.log(route)
       try{
-        await axios.post("http://localhost:8080/api/v1/route/",route, Config)
+        await axios.post(`${API_BASE_URL}/api/v1/route/`,route, Config)
 
       }
       catch(error)
@@ -89,7 +90,7 @@ const routeservice = {
     },
     getRoutes: async ()=>{
         try{
-            const result= await axios.get("http://localhost:8080/api/v1/route/", Config)
+            const result= await axios.get(`${API_BASE_URL}/api/v1/route/`, Config)
               // console.log(e.response.data+"hello")
           
             //  console.log("LoadRoutes" + JSON.stringify(result));
@@ -123,7 +124,7 @@ const routeservice = {
     },
     deleteRoute: async (routeId)=>{
       try{
-        await axios.delete(`http://localhost:8080/api/v1/route/${routeId}`,Config)
+        await axios.delete(`${API_BASE_URL}/api/v1/route/${routeId}`,Config)
       }
       catch(error)
       {

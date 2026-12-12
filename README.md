@@ -26,61 +26,66 @@ Users manage SFTP transfer routes, admins oversee the platform, and a React dash
 ## 🏗️ Architecture
 
 ```
-                    ┌──────────────────────┐
-  React web app ──▶ │  API Gateway  :9090  │
-  & dashboard       └──────────┬───────────┘
-                               │
-        ┌──────────────┬───────┴──────┬──────────────────┬──────────────┐
-        ▼              ▼              ▼                  ▼              ▼
-  Auth service   User service   Admin service   File-transfer svc   Stats service
-     :8096          :8095          :8080          (SFTP routes)
-        │              │              │                  │
-        └──────────────┴──── MySQL ───┴──────────────────┘
-
-                 Eureka discovery server :8761
+  React app :3000 ──▶  API Gateway :9090  (CORS + JWT check)
+                            │
+   ┌────────────┬───────────┼──────────────┬──────────────────┐
+   ▼            ▼           ▼              ▼                  
+ user-service  admin-service  authentication-service  filetransfer-service
+   :8095         :8082          :8096                  :8081
+   │              │                                      │
+   └──── MySQL ───┴──────────────────────────────────────┘
+              Eureka discovery server :8761
 ```
 
-| Service | Folder | Port | Responsibility |
-|---|---|---|---|
-| Eureka server | `eureka-server` | 8761 | Service registry |
-| API gateway | `api-gateway` | 9090 | Single entry point, routing |
-| Authentication | `authentication-service` | 8096 | Login, JWT issuing |
-| User | `user-service` | 8095 | User accounts |
-| Admin | `admin-service` | 8080 | Admin operations |
-| File transfer | `filetransfer-service` | — | SFTP route CRUD and status |
-| Stats | `stats-service` | — | Transfer statistics |
-| Web app | `product-webapp` | — | React front-end and dashboard |
+| Service | Folder | Port | Responsibility | Gateway path |
+|---|---|---|---|---|
+| Eureka server | `eureka-server` | 8761 | Service registry | – |
+| API gateway | `api-gateway` | 9090 | Routing, CORS, JWT enforcement | – |
+| Common security | `common-security` | – | Shared JWT library | – |
+| Authentication | `authentication-service` | 8096 | Token validation (`/api/auth/validate`) | `/api/auth/**` |
+| User | `user-service` | 8095 | Register, login (issues JWT), profile | `/user-service/**` |
+| Admin | `admin-service` | 8082 | Admin API (JWT-protected; some endpoints still 501) | `/admin/**` |
+| File transfer | `filetransfer-service` | 8081 | SFTP route CRUD, start/stop, transfer stats | `/api/v1/**` |
+| Web app | `product-webapp/dashboard-frontend` | 3000 | React UI (talks only to the gateway) | – |
+
+Transfer statistics are served by `filetransfer-service` (`/api/v1/routecontroller/stats/{routeId}`); the empty `stats-service` stub was removed.
 
 ## 🧱 Tech stack
 
-- **Back-end:** Java 17, Spring Boot, Spring Cloud Gateway, Netflix Eureka, Spring Data JPA, Lombok
-- **Security:** JWT (jjwt)
-- **Database:** MySQL
-- **Front-end:** React (web app and dashboard)
-- **Build:** Maven
+Java 17, Spring Boot 3.2, Spring Cloud (Gateway, Eureka), Spring Data JPA, Apache Camel (SFTP), jjwt 0.12, MySQL, React 18 + MUI, Maven.
+
+## 🔐 Configuration (no secrets in git)
+
+All secrets come from environment variables (see `.env.example`):
+
+| Variable | Used by | Default (dev only) |
+|---|---|---|
+| `JWT_SECRET` (>= 32 chars, **same for every service**) | all services | a dev-only value – always override |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | user, admin, filetransfer | `localhost:3306`, `root`, empty |
+| `EUREKA_URL` | all clients | `http://localhost:8761/eureka` |
+| `CORS_ALLOWED_ORIGIN` | gateway | `http://localhost:3000` |
+| `REACT_APP_API_URL` | frontend | `http://localhost:9090` |
 
 ## 🚀 Running locally
 
-**Prerequisites:** Java 17+, Maven, MySQL, Node.js 18+.
+**Prerequisites:** Java 17+, Maven 3.9+, MySQL 8, Node.js 18+.
 
-1. **Start MySQL** and update the datasource settings in each service's `src/main/resources/application.properties`.
-2. **Start the services in this order**, each from its folder:
-   ```bash
-   cd eureka-server && ./mvnw spring-boot:run
-   cd api-gateway && ./mvnw spring-boot:run
-   cd authentication-service && ./mvnw spring-boot:run
-   cd user-service && ./mvnw spring-boot:run
-   cd admin-service && ./mvnw spring-boot:run
-   cd filetransfer-service && ./mvnw spring-boot:run
-   cd stats-service && ./mvnw spring-boot:run
-   ```
-3. **Start the front-end:**
-   ```bash
-   cd product-webapp/dashboard-frontend
-   npm install
-   npm start
-   ```
-4. The API gateway is available at `http://localhost:9090` and the Eureka dashboard at `http://localhost:8761`.
+```bash
+export DB_PASSWORD=your-mysql-password JWT_SECRET=$(openssl rand -hex 32)
+mvn clean install                      # builds and tests every module (tests use in-memory H2)
+for s in eureka-server api-gateway authentication-service user-service admin-service filetransfer-service; do
+  java -jar $s/target/$s-0.0.1-SNAPSHOT.jar &   # start eureka-server first and give it ~15s
+done
+cd product-webapp/dashboard-frontend && npm install && npm start
+```
+
+Open `http://localhost:3000`. The gateway is `http://localhost:9090`, Eureka `http://localhost:8761`.
+
+## ⚠️ Known limitations
+
+- SFTP route credentials (the remote host passwords you enter) are stored in the database in clear text; encrypt them before production use.
+- Camel routes live in memory; routes are not re-created from the database after a restart.
+- `admin-service` `/admin/history`, `/admin/user`, `/admin/{username}/mail` return 501 (not built yet).
 
 ---
 

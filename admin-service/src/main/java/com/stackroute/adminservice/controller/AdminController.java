@@ -1,44 +1,37 @@
 package com.stackroute.adminservice.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.stackroute.adminservice.service.AdminServiceImpl;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
 
-	@Autowired
-	AdminServiceImpl adminService;
-	
-@GetMapping("/")
-public ResponseEntity<?> dashboard(){
-	return null;
-}
-	
+    @GetMapping("/")
+    public ResponseEntity<?> dashboard() {
+        return ResponseEntity.ok(Map.of("service", "admin-service", "status", "UP"));
+    }
 
-@GetMapping("/history")
-public ResponseEntity<?> history()
-{
-	return null;
-}
+    // The three endpoints below are planned features. They answer 501 instead of an empty 200.
+    @GetMapping("/history")
+    public ResponseEntity<?> history() {
+        return notImplemented();
+    }
 
-@GetMapping("/user")
-public ResponseEntity<?> userListPage()
-{
-	return null;
-}
+    @GetMapping("/user")
+    public ResponseEntity<?> userListPage() {
+        return notImplemented();
+    }
 
+    @PostMapping("/{username}/mail")
+    public ResponseEntity<?> sendMail(@PathVariable String username) {
+        return notImplemented();
+    }
 
-@PostMapping("/{username}/mail")
-public ResponseEntity<?> sendMail()
-{
-	return null;
-}
+    private static ResponseEntity<?> notImplemented() {
+        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(Map.of("error", "Not implemented yet"));
+    }
 }

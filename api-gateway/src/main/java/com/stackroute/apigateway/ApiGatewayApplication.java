@@ -11,16 +11,18 @@ import org.springframework.context.annotation.Bean;
 @EnableDiscoveryClient
 public class ApiGatewayApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ApiGatewayApplication.class, args);
-	}
-	@Bean
-	public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
-		return builder.routes()
-				.route(r -> r.path("/user-service/**").uri("lb://USERSERVICE"))
-				.route(r -> r.path("/filetransfer-service/**").uri("lb://FILETRANSFERSERVICE"))
-				.build();
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(ApiGatewayApplication.class, args);
+    }
 
-
+    /** Service ids are the lower-case spring.application.name values registered in Eureka. */
+    @Bean
+    public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
+        return builder.routes()
+                .route("user-service", r -> r.path("/user-service/**").uri("lb://user-service"))
+                .route("filetransfer-service", r -> r.path("/api/v1/**").uri("lb://filetransfer-service"))
+                .route("admin-service", r -> r.path("/admin/**").uri("lb://admin-service"))
+                .route("authentication-service", r -> r.path("/api/auth/**").uri("lb://authentication-service"))
+                .build();
+    }
 }

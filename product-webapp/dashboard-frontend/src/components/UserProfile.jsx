@@ -33,13 +33,13 @@ import { LocalActivity } from "@mui/icons-material";
 import ResponsiveAppBar from "./AppAppBar";
 import { ErrorMessage, useFormik } from "formik";
 import * as Yup from 'yup';
+import { API_BASE_URL } from '../config';
 
   export default function UserProfile() {
     const [isEditable, setIsEditable] = React.useState(false);
     const [isPasswordDialogOpen, setIsPasswordDialogOpen] = React.useState(false);
     const [newPassword, setNewPassword] = React.useState("");
     const [currentPassword, setCurrentPassword] = React.useState("");
-    const [datapwd, setDataPwd] = React.useState("");
     const [confirmNewPassword, setConfirmNewPassword] = React.useState("");
     const [mobileNumber, setMobileNumber] = React.useState("");
 
@@ -53,7 +53,6 @@ import * as Yup from 'yup';
       userName: `${user.userName}`,
       emailId: `${user.emailId}`,
       mobileNumber: `${user.mobileNumber}`,
-      password:`${user.password}`,
       location:`${user.location}`
     };
     // const pwdInitialValues = {
@@ -100,11 +99,10 @@ React.useEffect(()=>{
   const getData= async () => {
     try{
     // const result= await axios.get("http://localhost:8095/user-service/users/{$email}");
-    const result = await axios.get(`http://localhost:8095/user-service/users/${email}`);
+    const result = await axios.get(`${API_BASE_URL}/user-service/users/${email}`);
   
     // console.log(JSON.stringify(result.data));
     setUser(result.data)
-    setDataPwd(result.data.password)
     }
     catch(error)
     {
@@ -138,11 +136,7 @@ const pwdFormik = useFormik({
   initialValues: { currentPassword: '', newPassword: '', confirmNewPassword: '' },
   enableReinitialize:true,
 validationSchema: Yup.object({
-  currentPassword: Yup.string()
-                   .test('check-current-password', `Current password is incorrect`, (value) => {
-                       return value === datapwd;
-                   })
-                   .required('Current password is required'),
+  currentPassword: Yup.string().required('Current password is required'),
   newPassword: Yup.string()
                 .min(8, 'New password must be at least 8 characters')
                 .max(20, 'New password must be less than 20 characters')
@@ -155,16 +149,20 @@ validationSchema: Yup.object({
                         .oneOf([Yup.ref('newPassword'), null], 'Passwords must match')
                         .required('Confirm new password is required')
 }),
-  onSubmit: (values) => {
-    // setRefresh(!refresh)
-    console.log("in put" + JSON.stringify(values))
-      // postData(values)
-       console.log("check")
-    console.log(values)
-    //  formik.resetForm()
-    setUser(user.password=values.newPassword)
-    postData(user)
-    alert("Succesfully Changed")
+  onSubmit: async (values) => {
+    // the server checks the current password against the stored hash
+    try {
+      await axios.put(`${API_BASE_URL}/user-service/users/${email}/password`, {
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+      alert("Succesfully Changed");
+      pwdFormik.resetForm();
+    } catch (error) {
+      alert(error.response && error.response.status === 403
+        ? "Current password is incorrect"
+        : "Could not change the password");
+    }
   }
   })
 
@@ -186,7 +184,7 @@ validationSchema: Yup.object({
 const postData= async (data) => {
   try{
     console.log(data+"hello")
-    await axios.put(`http://localhost:8095/user-service/users/${email}`,data)
+    await axios.put(`${API_BASE_URL}/user-service/users/${email}`,data)
   }
   catch(error)
   {

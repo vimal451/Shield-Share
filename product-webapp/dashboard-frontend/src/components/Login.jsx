@@ -14,6 +14,7 @@ import loginBackground from '../images/Untitled.png'; // Import your background 
 import axios from 'axios';
 import Slogo from '../images/ShieldShareLogo.png'; // Import your logo image
 import SOlogo from "../images/ShieldShareLogoOnlyWhite.png"
+import { API_BASE_URL } from '../config';
 const defaultTheme = createTheme();
 export default function Login() {
   console.log(localStorage.getItem("token"))
@@ -26,7 +27,7 @@ export default function Login() {
       password: data.get('password'),
     });
     try {
-      const response = await axios.post("http://localhost:8095/user-service/login",{
+      const response = await axios.post(`${API_BASE_URL}/user-service/login`,{
         emailId: data.get('email'),
         password: data.get('password')
       });
